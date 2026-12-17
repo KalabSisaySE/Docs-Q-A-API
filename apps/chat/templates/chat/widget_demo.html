@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fernway · Scheduling that works (widget demo)</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-white text-slate-900 antialiased">
+  <div class="bg-slate-900 px-4 py-2 text-center text-xs text-slate-300">
+    Demo page for a <strong>fictional</strong> company. The chat bubble in the corner is the DocsQA widget, added with one script tag.
+    <a href="{% url 'knowledge:home' %}" class="ml-2 text-indigo-300 underline">Back to DocsQA</a>
+  </div>
+  <header class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+    <div class="flex items-center gap-2 text-lg font-bold"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white">F</span>Fernway</div>
+    <nav class="hidden gap-6 text-sm text-slate-600 sm:flex"><a href="#">Product</a><a href="#">Pricing</a><a href="#">Help center</a></nav>
+    <a href="#" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white">Start free trial</a>
+  </header>
+
+  <section class="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-2 lg:items-center">
+    <div>
+      <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">Booking pages your clients actually enjoy.</h1>
+      <p class="mt-4 text-lg text-slate-600">Fernway syncs with your calendars, sends reminders and takes payments, so you can stop playing email ping-pong.</p>
+      <p class="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">Questions about plans, integrations or refunds? Click the chat bubble at the bottom right. Its answers come from Fernway's help center and link to the exact article.</p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6 shadow-sm">
+      <p class="text-sm font-semibold text-slate-500">Embed code used on this page</p>
+      <pre class="mt-3 overflow-x-auto rounded-lg bg-slate-900 p-4 text-xs leading-relaxed text-emerald-200">&lt;script src="{{ request.scheme }}://{{ request.get_host }}/widget.js"
+        data-kb="{{ public_key }}"
+        data-title="Fernway Help"
+        data-color="#059669"
+        async&gt;&lt;/script&gt;</pre>
+      <ul class="mt-4 space-y-1.5 text-sm text-slate-600">
+        <li>• Shadow DOM: no CSS clashes with the host site</li>
+        <li>• Streaming answers over a WebSocket</li>
+        <li>• Clickable citations and source cards</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="border-t border-slate-100 bg-slate-50">
+    <div class="mx-auto grid max-w-6xl gap-6 px-6 py-14 sm:grid-cols-3">
+      <div><h3 class="font-semibold">Calendar sync</h3><p class="mt-1 text-sm text-slate-600">Google, Outlook and iCloud, two-way.</p></div>
+      <div><h3 class="font-semibold">Reminders</h3><p class="mt-1 text-sm text-slate-600">Email and SMS reminders cut no-shows.</p></div>
+      <div><h3 class="font-semibold">Payments</h3><p class="mt-1 text-sm text-slate-600">Collect deposits at booking time.</p></div>
+    </div>
+  </section>
+
+  <script src="{% url 'chat:widget_js' %}" data-kb="{{ public_key }}" data-title="Fernway Help" data-color="#059669" data-greeting="Hi! I'm Fernway's help assistant. Ask me about plans, integrations, billing or your account." async></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embed example</title>
+  <style>body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1rem; color: #1f2937; }</style>
+</head>
+<body>
+  <h1>Any website</h1>
+  <p>Open this file in a browser while the app runs on <code>http://localhost:8000</code>.
+     The chat bubble in the corner answers from the demo knowledge base.</p>
+  <p>To use your own knowledge base, copy the snippet from its page in the app (it contains the KB's public key).</p>
+
+  <!-- The whole integration: one script tag. -->
+  <script src="http://localhost:8000/widget.js"
+          data-kb="fernway-demo"
+          data-title="Fernway Help"
+          data-greeting="Hi! Ask me anything about Fernway."
+          data-color="#059669"
+          async></script>
+</body>
+</html>
