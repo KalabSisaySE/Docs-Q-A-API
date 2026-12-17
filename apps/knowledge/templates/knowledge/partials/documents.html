@@ -1,0 +1,56 @@
+<section id="documents" class="rounded-xl border border-slate-200 bg-white shadow-sm"
+  {% if polling %}hx-get="{% url 'knowledge:documents' kb.slug %}" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+    <h2 class="font-semibold">Documents <span class="ml-1 text-sm font-normal text-slate-500">{{ documents|length }}</span></h2>
+    {% if can_edit and documents %}
+      <button hx-post="{% url 'knowledge:reindex' kb.slug %}" hx-target="#documents" hx-swap="outerHTML" hx-confirm="Re-index every document?" class="text-xs font-medium text-slate-500 hover:text-indigo-600">Re-index all</button>
+    {% endif %}
+  </div>
+
+  {% if errors or notice %}
+    <div class="space-y-1 px-5 pt-4">
+      {% for error in errors %}<p class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">{{ error }}</p>{% endfor %}
+      {% if notice %}<p class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{{ notice }}</p>{% endif %}
+    </div>
+  {% endif %}
+
+  {% if documents %}
+    <ul class="divide-y divide-slate-100">
+      {% for d in documents %}
+        <li class="flex items-center gap-4 px-5 py-3" data-document-id="{{ d.pk }}" data-status="{{ d.status }}">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[10px] font-bold uppercase text-slate-600">
+            {% if d.source_type == "url" %}WEB{% else %}{{ d.extension|slice:"1:" }}{% endif %}
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-medium text-slate-900" title="{{ d.name }}">{{ d.name }}</p>
+            <p class="truncate text-xs text-slate-500">
+              {% if d.status == "ready" %}{{ d.chunk_count }} chunk{{ d.chunk_count|pluralize }}{% if d.page_count %} · {{ d.page_count }} page{{ d.page_count|pluralize }}{% endif %}
+              {% elif d.status == "failed" %}<span class="text-rose-600">{{ d.error|truncatechars:140 }}</span>
+              {% elif d.source_type == "url" %}{{ d.url }}
+              {% else %}Waiting to be indexed{% endif %}
+            </p>
+          </div>
+          {% if d.status == "ready" %}
+            <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">Ready</span>
+          {% elif d.status == "processing" %}
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 ring-1 ring-indigo-200"><span class="h-2.5 w-2.5 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent"></span>Processing</span>
+          {% elif d.status == "pending" %}
+            <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200">Pending</span>
+          {% else %}
+            <span class="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 ring-1 ring-rose-200">Failed</span>
+          {% endif %}
+          {% if can_edit %}
+            <div class="flex shrink-0 gap-1">
+              {% if d.status == "failed" %}
+                <button hx-post="{% url 'knowledge:retry_document' kb.slug d.pk %}" hx-target="#documents" hx-swap="outerHTML" class="rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-indigo-600">Retry</button>
+              {% endif %}
+              <button hx-post="{% url 'knowledge:delete_document' kb.slug d.pk %}" hx-target="#documents" hx-swap="outerHTML" hx-confirm="Remove {{ d.name }}?" class="rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-rose-600" aria-label="Remove {{ d.name }}">Remove</button>
+            </div>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="px-5 py-10 text-center text-sm text-slate-500">No documents yet. Upload a file or add a website to get started.</p>
+  {% endif %}
+</section>
