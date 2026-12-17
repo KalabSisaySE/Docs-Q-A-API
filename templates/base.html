@@ -1,0 +1,76 @@
+{% load static %}<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ SITE_NAME }}{% endblock %} · Chat with your documents</title>
+  <meta name="description" content="Upload documents or a website and get a cited, streaming AI chatbot you can embed anywhere.">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+  <style>
+    .typing{display:inline-flex;gap:4px;padding:4px 0}
+    .typing span{width:7px;height:7px;border-radius:9999px;background:#94a3b8;animation:dq-bounce 1s infinite}
+    .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+    @keyframes dq-bounce{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+    .prose-answer p{margin:0 0 .6rem;line-height:1.65}.prose-answer p:last-child{margin-bottom:0}
+    .prose-answer ul{list-style:disc;padding-left:1.25rem;margin:.25rem 0 .6rem}
+    .prose-answer ol{list-style:decimal;padding-left:1.25rem;margin:.25rem 0 .6rem}
+    .prose-answer li{margin:.15rem 0;line-height:1.6}
+    .prose-answer code{background:#eef2ff;border-radius:.3rem;padding:.05rem .3rem;font-size:.8rem}
+    .prose-answer a{color:#4f46e5;text-decoration:underline}
+    .cite{display:inline-flex;align-items:center;justify-content:center;min-width:1.15rem;height:1.15rem;padding:0 .3rem;margin:0 .1rem;border-radius:.35rem;background:#e0e7ff;color:#3730a3;font-size:.68rem;font-weight:700;vertical-align:.1rem;cursor:pointer}
+    .cite:hover{background:#4f46e5;color:#fff}
+    .htmx-indicator{display:none}.htmx-request .htmx-indicator,.htmx-request.htmx-indicator{display:inline-flex}
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body class="h-full bg-slate-50 text-slate-900 antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <div class="flex min-h-full flex-col">
+    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur">
+      <div class="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
+        <a href="{% url 'knowledge:home' %}" class="flex items-center gap-2 font-semibold tracking-tight">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </span>
+          {{ SITE_NAME }}
+        </a>
+        <nav class="flex items-center gap-4 text-sm text-slate-600">
+          <a href="{% url 'knowledge:home' %}" class="hover:text-slate-900">Knowledge bases</a>
+          <a href="{% url 'chat:widget_demo' %}" class="hover:text-slate-900">Widget demo</a>
+        </nav>
+        <div class="ml-auto flex items-center gap-3">
+          {% if LLM_PROVIDER == "offline" %}
+            <span class="hidden rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800 sm:inline" title="No GEMINI_API_KEY set: using the offline extractive model and local embeddings.">Offline mode</span>
+          {% else %}
+            <span class="hidden rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800 sm:inline">Gemini</span>
+          {% endif %}
+          <a href="{{ GITHUB_URL }}" target="_blank" rel="noopener" class="text-slate-500 hover:text-slate-900" aria-label="Source on GitHub">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="mx-auto mt-4 w-full max-w-6xl px-4">
+        {% for message in messages %}
+          <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <main class="flex-1">{% block content %}{% endblock %}</main>
+
+    {% block footer %}
+    <footer class="border-t border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:justify-between">
+        <span>Django · Channels · LangChain · Gemini · Chroma · HTMX</span>
+        <span>Answers are generated from your documents and cite their sources.</span>
+      </div>
+    </footer>
+    {% endblock %}
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
