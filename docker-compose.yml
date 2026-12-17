@@ -1,0 +1,32 @@
+# Local run:            docker compose up --build        -> http://localhost:8000
+# With Postgres:        docker compose --profile postgres up --build
+#                       (and set DATABASE_URL=postgres://docsqa:docsqa@db:5432/docsqa in .env)
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DEBUG: ${DEBUG:-1}
+      SECRET_KEY: ${SECRET_KEY:-local-dev-secret-change-me}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+    volumes:
+      - app-data:/app/data
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_DB: docsqa
+      POSTGRES_USER: docsqa
+      POSTGRES_PASSWORD: docsqa
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+
+volumes:
+  app-data:
+  pg-data:

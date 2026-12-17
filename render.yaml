@@ -1,0 +1,33 @@
+# One-click deploy: https://render.com/deploy?repo=https://github.com/KalabSisaySE/Docs-Q-A-API
+#
+# Free tier notes:
+# - The filesystem is ephemeral: SQLite, uploads and the Chroma index are wiped on
+#   every deploy/restart and when the service spins down after ~15 idle minutes.
+#   The demo knowledge base is re-seeded on boot, so the live demo always works.
+# - For durable data, switch to a paid plan and uncomment the disk below (and/or set
+#   DATABASE_URL to a Postgres instance). Keep Chroma on the same disk as DATA_DIR.
+services:
+  - type: web
+    name: docs-qa
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "0"
+      - key: CHAT_RATE_LIMIT
+        value: "15/60"
+      - key: UPLOAD_RATE_LIMIT
+        value: "10/3600"
+      - key: INGESTION_WORKERS
+        value: "1"
+    # disk:
+    #   name: data
+    #   mountPath: /app/data
+    #   sizeGB: 1
